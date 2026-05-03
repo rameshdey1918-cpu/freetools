@@ -2,176 +2,126 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>All Tools Website</title>
+<title>Pro Tools Hub</title>
 
 <style>
-body{font-family:Arial;margin:0;background:#f4f4f4;}
-header{background:#111;color:white;padding:15px;text-align:center;}
-input,textarea,select{width:90%;padding:8px;margin:5px;border-radius:6px;border:1px solid #ccc;}
-button{padding:8px 15px;background:#007bff;color:white;border:none;border-radius:6px;}
+body{font-family:sans-serif;margin:0;background:#f1f3f6;}
+header{background:#0d6efd;color:white;padding:15px;text-align:center;}
 .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px;padding:15px;}
-.box{background:white;padding:15px;border-radius:10px;}
+.box{background:white;padding:15px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+input,textarea{width:100%;padding:8px;margin:5px 0;border-radius:6px;border:1px solid #ccc;}
+button{background:#0d6efd;color:white;border:none;padding:8px 15px;border-radius:6px;cursor:pointer;}
+img{max-width:100%;}
 </style>
 </head>
 
 <body>
 
 <header>
-<h2>🔥 All-in-One Tools</h2>
-<input type="text" id="search" placeholder="Search tool..." onkeyup="searchTool()">
+<h2>🚀 Pro Tools Hub</h2>
 </header>
 
 <div class="container">
 
-<!-- 1 Image Resize -->
-<div class="box"><h3>Image Resizer</h3>
-<input type="file" id="img"><button onclick="resize()">Resize</button>
-<img id="preview" style="max-width:100%;"><a id="download"></a></div>
+<!-- Image Compressor -->
+<div class="box">
+<h3>Image Compressor</h3>
+<input type="file" id="imgInput">
+<input type="number" id="imgSize" placeholder="Target KB (e.g. 100)">
+<button onclick="compressImage()">Compress</button>
+<img id="imgPreview">
+<a id="imgDownload"></a>
+</div>
 
-<!-- 2 Image to PDF -->
-<div class="box"><h3>Image to PDF</h3>
-<input type="file" id="imgpdf"><button onclick="imgToPDF()">Convert</button></div>
+<!-- Word Counter -->
+<div class="box">
+<h3>Word Counter</h3>
+<textarea id="text"></textarea>
+<button onclick="countWords()">Count</button>
+<p id="wordResult"></p>
+</div>
 
-<!-- 3 PDF Compressor -->
-<div class="box"><h3>PDF Compressor</h3>
-<input type="file" id="pdfFile"><button onclick="compressPDF()">Compress</button><a id="downloadPDF"></a></div>
+<!-- Age Calculator -->
+<div class="box">
+<h3>Age Calculator</h3>
+<input type="date" id="dob">
+<button onclick="calcAge()">Calculate</button>
+<p id="ageResult"></p>
+</div>
 
-<!-- 4 PDF to Image -->
-<div class="box"><h3>PDF to Image</h3>
-<p>Demo tool</p></div>
-
-<!-- 5 Word Counter -->
-<div class="box"><h3>Word Counter</h3>
-<textarea id="text"></textarea><button onclick="count()">Count</button><p id="count"></p></div>
-
-<!-- 6 Character Counter -->
-<div class="box"><h3>Character Counter</h3>
-<textarea id="char"></textarea><button onclick="charcount()">Count</button><p id="charres"></p></div>
-
-<!-- 7 Uppercase -->
-<div class="box"><h3>Uppercase</h3>
-<textarea id="upper"></textarea><button onclick="upper()">Convert</button></div>
-
-<!-- 8 Lowercase -->
-<div class="box"><h3>Lowercase</h3>
-<textarea id="lower"></textarea><button onclick="lower()">Convert</button></div>
-
-<!-- 9 Reverse Text -->
-<div class="box"><h3>Reverse Text</h3>
-<textarea id="rev"></textarea><button onclick="reverse()">Reverse</button><p id="revres"></p></div>
-
-<!-- 10 QR Code -->
-<div class="box"><h3>QR Code</h3>
-<input id="qrtext"><button onclick="qr()">Generate</button><img id="qrimg"></div>
-
-<!-- 11 Password -->
-<div class="box"><h3>Password Generator</h3>
-<button onclick="pass()">Generate</button><p id="pass"></p></div>
-
-<!-- 12 Random Number -->
-<div class="box"><h3>Random Number</h3>
-<button onclick="random()">Generate</button><p id="rand"></p></div>
-
-<!-- 13 Age -->
-<div class="box"><h3>Age Calculator</h3>
-<input type="date" id="dob"><button onclick="age()">Calculate</button><p id="age"></p></div>
-
-<!-- 14 Percentage -->
-<div class="box"><h3>Percentage</h3>
-<input id="num"><input id="per"><button onclick="percent()">Calculate</button><p id="percent"></p></div>
-
-<!-- 15 BMI -->
-<div class="box"><h3>BMI Calculator</h3>
-<input id="w"><input id="h"><button onclick="bmi()">Calculate</button><p id="bmi"></p></div>
+<!-- Password Generator -->
+<div class="box">
+<h3>Password Generator</h3>
+<button onclick="genPass()">Generate</button>
+<p id="passResult"></p>
+</div>
 
 </div>
 
-<hr>
-<center>
-<a href="about.html">About</a> |
-<a href="contact.html">Contact</a> |
-<a href="privacy.html">Privacy</a>
-</center>
-
 <script>
 
-// SEARCH
-function searchTool(){
-let input=document.getElementById("search").value.toLowerCase();
-let boxes=document.querySelectorAll(".box");
-boxes.forEach(box=>{
-box.style.display=box.innerText.toLowerCase().includes(input)?"block":"none";
-});
-}
+// IMAGE COMPRESS
+function compressImage(){
+let file = document.getElementById("imgInput").files[0];
+let target = document.getElementById("imgSize").value;
 
-// IMAGE RESIZE
-function resize(){
-let file=img.files[0];
-let reader=new FileReader();
-reader.onload=e=>{
-let image=new Image();
-image.src=e.target.result;
-image.onload=()=>{
-let canvas=document.createElement("canvas");
-let ctx=canvas.getContext("2d");
-canvas.width=image.width*0.5;
-canvas.height=image.height*0.5;
-ctx.drawImage(image,0,0);
-let result=canvas.toDataURL("image/jpeg",0.7);
-preview.src=result;
-download.href=result;
-download.download="image.jpg";
-download.innerText="Download";
+let reader = new FileReader();
+reader.onload = function(e){
+let img = new Image();
+img.src = e.target.result;
+
+img.onload = function(){
+let canvas = document.createElement("canvas");
+let ctx = canvas.getContext("2d");
+
+canvas.width = img.width;
+canvas.height = img.height;
+ctx.drawImage(img,0,0);
+
+let quality = 0.9;
+let result;
+
+do{
+result = canvas.toDataURL("image/jpeg", quality);
+quality -= 0.05;
+}while((result.length/1024) > target && quality > 0.1);
+
+document.getElementById("imgPreview").src = result;
+
+let link = document.getElementById("imgDownload");
+link.href = result;
+link.download = "compressed.jpg";
+link.innerText = "Download Image";
 }
 }
 reader.readAsDataURL(file);
 }
 
-// WORD
-function count(){count.innerText=text.value.trim().split(/\s+/).length;}
-function charcount(){charres.innerText=char.value.length;}
-function upper(){upper.value=upper.value.toUpperCase();}
-function lower(){lower.value=lower.value.toLowerCase();}
-function reverse(){revres.innerText=rev.value.split("").reverse().join("");}
-
-// QR
-function qr(){qrimg.src="https://api.qrserver.com/v1/create-qr-code/?data="+qrtext.value;}
-
-// PASSWORD
-function pass(){let c="abcABC123",p="";for(let i=0;i<8;i++)p+=c[Math.floor(Math.random()*c.length)];pass.innerText=p;}
-
-// RANDOM
-function random(){rand.innerText=Math.floor(Math.random()*100);}
+// WORD COUNT
+function countWords(){
+let text = document.getElementById("text").value;
+let words = text.trim().split(/\s+/).length;
+document.getElementById("wordResult").innerText = "Words: "+words;
+}
 
 // AGE
-function age(){age.innerText=new Date(Date.now()-new Date(dob.value)).getUTCFullYear()-1970;}
-
-// PERCENT
-function percent(){percent.innerText=(num.value*per.value/100);}
-
-// BMI
-function bmi(){bmi.innerText=(w.value/(h.value*h.value)).toFixed(2);}
-
-// PDF
-async function compressPDF(){
-const file = pdfFile.files[0];
-const reader = new FileReader();
-reader.onload = async function(e){
-const { PDFDocument } = PDFLib;
-const pdfDoc = await PDFDocument.load(e.target.result);
-const pdfBytes = await pdfDoc.save({ useObjectStreams: false });
-const blob = new Blob([pdfBytes], {type:'application/pdf'});
-const url = URL.createObjectURL(blob);
-downloadPDF.href=url;
-downloadPDF.download="compressed.pdf";
-downloadPDF.innerText="Download";
+function calcAge(){
+let dob = document.getElementById("dob").value;
+let age = new Date(Date.now()-new Date(dob)).getUTCFullYear()-1970;
+document.getElementById("ageResult").innerText = "Age: "+age;
 }
-reader.readAsArrayBuffer(file);
+
+// PASSWORD
+function genPass(){
+let chars="abcABC123@#";
+let pass="";
+for(let i=0;i<10;i++){
+pass+=chars[Math.floor(Math.random()*chars.length)];
+}
+document.getElementById("passResult").innerText=pass;
 }
 
 </script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 
 </body>
 </html>
